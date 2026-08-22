@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+frontend/node_modules/
+frontend/dist/
+backend/data/artifacts/
+backend/data/eda/
+backend/data/feedback.jsonl
+*.log

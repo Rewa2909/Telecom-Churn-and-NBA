@@ -35,7 +35,10 @@ app = FastAPI(
     description="Production-oriented customer scoring and decision arbitration API.",
 )
 
-allowed_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",")
+allowed_origins = os.getenv(
+    "ALLOWED_ORIGINS",
+    "http://localhost:5173,http://127.0.0.1:5173",
+).split(",")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[x.strip() for x in allowed_origins if x.strip()],

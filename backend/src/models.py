@@ -45,6 +45,28 @@ class ModelService:
             "clv": round(clv, 2),
         }
 
+    def score_many(self, customers: pd.DataFrame) -> pd.DataFrame:
+        if not self.ready:
+            raise RuntimeError("Model artifact not found. Run: python -m notebooks.train")
+        frame = add_features(customers)
+        expected = list(self.pipeline.feature_names_in_)
+        model_frame = frame.reindex(columns=expected, fill_value=np.nan)
+        probabilities = self.pipeline.predict_proba(model_frame)[:, 1]
+        monthly = pd.to_numeric(customers["MonthlyCharges"], errors="coerce").fillna(0)
+        tenure = pd.to_numeric(customers["tenure"], errors="coerce").fillna(0)
+        remaining = np.maximum(6.0, 30.0 - np.minimum(24.0, tenure * 0.25))
+        clv = (monthly * remaining * 0.72).round(2)
+        risk_band = np.select(
+            [probabilities >= 0.75, probabilities >= 0.65, probabilities >= 0.40],
+            ["critical", "high", "medium"],
+            default="low",
+        )
+        return pd.DataFrame({
+            "churn_probability": np.round(probabilities, 4),
+            "risk_band": risk_band,
+            "clv": clv,
+        }, index=customers.index)
+
     def action_uplift(self, customer: dict[str, Any], action: str, churn_probability: float) -> float:
         # Proxy uplift, not causal treatment effect. Calibrated conservatively and bounded.
         c = customer

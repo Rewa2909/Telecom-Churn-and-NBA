@@ -29,10 +29,16 @@ NBA Arbitration
    ↓
 Eligibility → Suppression → ENV Ranking
    ↓
-React/Vite Agent UI
+React/Vite Customer Intelligence Workspace
    ↓
 Feedback
 ```
+
+The workspace provides separate **Overview**, **Customers / Customer 360**,
+**Analytics**, **Analysis Projects**, **Decision History**, and **Rules & Policies**
+pages. Customer predictions and analytics are served from the imported dataset and
+the active model; recommendations continue to use the existing arbitration and ENV
+logic.
 
 ## Tech Stack
 
@@ -78,10 +84,10 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-Install dependencies:
+Install dependencies from the repository root requirements file:
 
 ```bash
-pip install -r requirements.txt
+pip install -r ../requirements.txt
 ```
 
 Train the model:
@@ -112,10 +118,19 @@ http://localhost:8000/docs
 
 ```text
 GET  /health
+GET  /api/overview
+GET  /api/customers
 GET  /api/customers/{customer_id}
+GET  /api/analytics
+GET  /api/decision-history
+GET  /api/model-metrics
+GET  /api/rules
 POST /api/nba/evaluate
 POST /api/nba/feedback
 ```
+
+Analysis project details and policy change proposals are saved in the current
+browser. They do not modify customer data, model artifacts, or active backend rules.
 
 Example:
 
@@ -148,8 +163,7 @@ VITE_API_URL=http://localhost:8000
 ## Docker
 
 ```bash
-cd backend
-docker build -t telco-nba-api .
+docker build -f Dockerfile -t telco-nba-api .
 docker run --rm -p 8000:8000 telco-nba-api
 ```
 

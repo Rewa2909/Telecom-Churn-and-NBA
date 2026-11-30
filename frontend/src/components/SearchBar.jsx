@@ -9,11 +9,11 @@ export default function SearchBar({ value, onChange, onSubmit, loading }) {
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="Customer ID, e.g. 7590-VHVEG"
-          className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm outline-none transition focus:border-slate-400 focus:bg-white"
+          className="h-10 w-full rounded-lg border border-slate-200 bg-[#f8fafc] pl-10 pr-3 text-xs outline-none transition focus:border-red-400 focus:bg-white focus:ring-2 focus:ring-red-50"
         />
       </div>
-      <button disabled={loading} className="flex h-11 items-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-50">
-        <UserRound size={16} /> {loading ? "Loading" : "Open"}
+      <button disabled={loading} className="flex h-10 items-center gap-2 rounded-lg bg-[#d71920] px-3.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#b70f18] disabled:opacity-50">
+        <UserRound size={15} /> {loading ? "Loading" : "Open"}
       </button>
     </form>
   );

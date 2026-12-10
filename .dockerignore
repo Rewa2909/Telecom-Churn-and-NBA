@@ -1,0 +1,11 @@
+.git
+.venv
+__pycache__
+**/__pycache__
+*.py[cod]
+*.log
+frontend/node_modules
+frontend/dist
+backend/data/artifacts
+backend/data/eda
+backend/data/feedback.jsonl

@@ -167,6 +167,34 @@ docker build -f Dockerfile -t telco-nba-api .
 docker run --rm -p 8000:8000 telco-nba-api
 ```
 
+The root Dockerfile builds the React workspace and serves it from the FastAPI
+application, so the complete app runs on one port. To deploy on Hugging Face,
+create a Docker Space and push this repository to its Git URL. The container
+trains the model at startup if needed. Hugging Face's default storage is
+ephemeral, so recorded feedback may not persist across Space restarts.
+
+### Free Hugging Face + Render deployment
+
+For a free deployment, host the API on Render and the built frontend in a
+Hugging Face Static Space:
+
+1. Create a Render Web Service from this repository. Select Docker, set the
+   Dockerfile path to `backend/Dockerfile`, and set the health-check path to
+   `/health`. The API image trains the model during its build.
+2. Set `ALLOWED_ORIGINS` on Render to the Hugging Face Space origin.
+3. After Render provides the API URL, build the frontend from `frontend`:
+
+   ```powershell
+   $env:VITE_API_URL = "https://<your-api>.onrender.com"
+   npm run build
+   ```
+
+4. Upload the contents of `frontend/dist` to the Space. Its README metadata
+   sets the Space SDK to `static`.
+
+Render's free API service can sleep when idle, and local feedback history is
+ephemeral.
+
 ## Project Structure
 
 ```text

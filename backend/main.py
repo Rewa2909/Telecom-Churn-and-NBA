@@ -10,6 +10,7 @@ from threading import Lock
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from src.models import ModelService
 from src.preprocessing import clean_dataframe
@@ -27,6 +28,7 @@ BASE = Path(__file__).resolve().parent
 DATA_DIR = BASE / "data"
 ARTIFACT_DIR = DATA_DIR / "artifacts"
 FEEDBACK_FILE = DATA_DIR / "feedback.jsonl"
+FRONTEND_DIR = BASE.parent / "frontend" / "dist"
 FEEDBACK_LOCK = Lock()
 
 app = FastAPI(
@@ -364,3 +366,16 @@ def record_feedback(request: FeedbackRequest):
         with FEEDBACK_FILE.open("a", encoding="utf-8") as f:
             f.write(json.dumps(event) + "\n")
     return FeedbackResponse(status="recorded", feedback_id=feedback_id)
+
+if (FRONTEND_DIR / "index.html").is_file():
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_frontend(full_path: str):
+        frontend_root = FRONTEND_DIR.resolve()
+        requested_file = (frontend_root / full_path).resolve()
+        if not requested_file.is_relative_to(frontend_root):
+            raise HTTPException(404, "Not found")
+        if requested_file.is_file():
+            return FileResponse(requested_file)
+        if full_path.startswith("api/") or Path(full_path).suffix:
+            raise HTTPException(404, "Not found")
+        return FileResponse(frontend_root / "index.html")
